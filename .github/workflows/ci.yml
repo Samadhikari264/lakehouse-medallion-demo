@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  pandas-pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install package
+        run: pip install -e ".[dev]"
+      - name: Run tests
+        run: pytest tests/ -v
+      - name: Run pipeline smoke test
+        run: python -m lakehouse_demo.pipeline --n-orders 50 --output-dir data/sample
+
+  delta-lake-pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install pyspark + delta-spark + pytest
+        run: pip install -e ".[dev,spark]"
+      - name: Run Delta Lake tests
+        run: pytest spark/ -v
