@@ -1,0 +1,41 @@
+# Unity-Catalog-style governance config (demo/POC).
+# Declarative catalog -> schema -> table structure with tags and RBAC grants.
+# This is a standalone config validated by governance.py - it does not
+# connect to any real Databricks workspace.
+
+catalog: retail_demo
+
+schemas:
+  - name: bronze
+    tables:
+      - name: order_events_raw
+        tags:
+          pii: true
+          owner: data-eng
+    grants:
+      - role: data-engineer
+        permission: MODIFY
+
+  - name: silver
+    tables:
+      - name: orders_latest
+        tags:
+          pii: true
+          owner: data-eng
+    grants:
+      - role: data-engineer
+        permission: MODIFY
+      - role: analyst
+        permission: SELECT
+
+  - name: gold
+    tables:
+      - name: daily_customer_facts
+        tags:
+          pii: false
+          owner: analytics-eng
+    grants:
+      - role: analyst
+        permission: SELECT
+      - role: bi-viewer
+        permission: SELECT
